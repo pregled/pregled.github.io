@@ -1547,12 +1547,13 @@ mark.diff-del {
 }
 
 @media (max-width: 780px) {
-  /* Unlock natural mobile page scrolling — eliminates clipped/overlapping nested panes */
+  /* Unlock natural mobile page scrolling while preserving position: sticky on .topbar!
+     (Never set overflow-x: hidden or overflow-y: auto on html/body, which breaks sticky on mobile.) */
   html, body {
     height: auto;
     min-height: 100%;
-    overflow-x: hidden;
-    overflow-y: auto;
+    overflow-x: clip;
+    overflow-y: visible;
   }
 
   body {
@@ -1560,17 +1561,36 @@ mark.diff-del {
   }
 
   .topbar {
+    position: -webkit-sticky;
     position: sticky;
     top: 0;
-    z-index: 45;
+    left: 0;
+    right: 0;
+    z-index: 50;
+    min-height: 52px;
     padding: 8px 12px;
+    gap: 8px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border-strong);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+  }
+
+  .topbar-left {
+    width: 100%;
+    justify-content: space-between;
+    flex-wrap: nowrap;
     gap: 8px;
   }
 
-  .topbar-left, .topbar-right {
+  .topbar-right {
     width: 100%;
     justify-content: space-between;
     gap: 8px;
+  }
+
+  /* Keep the sticky banner slim & single-row in static demo mode */
+  .topbar.static-topbar .topbar-right {
+    display: none;
   }
 
   .brand h1 {
@@ -1785,7 +1805,7 @@ mark.diff-del {
   </style>
 </head>
 <body>
-  <header class="topbar">
+  <header class="topbar static-topbar">
     <div class="topbar-left">
       <div class="brand">
         <span class="brand-mark" aria-hidden="true">§</span>
