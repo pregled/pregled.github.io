@@ -1527,6 +1527,13 @@ mark.diff-del {
   color: var(--text-muted);
 }
 
+/* Mobile-only drawer controls (hidden on desktop PC) */
+.mobile-menu-btn,
+.mobile-drawer-backdrop,
+.sidebar-mobile-close {
+  display: none;
+}
+
 @media (max-width: 1100px) {
   .workspace {
     grid-template-columns: 245px minmax(0, 1fr);
@@ -1540,28 +1547,239 @@ mark.diff-del {
 }
 
 @media (max-width: 780px) {
+  /* Unlock natural mobile page scrolling — eliminates clipped/overlapping nested panes */
+  html, body {
+    height: auto;
+    min-height: 100%;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  body {
+    display: block;
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 45;
+    padding: 8px 12px;
+    gap: 8px;
+  }
+
+  .topbar-left, .topbar-right {
+    width: 100%;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .brand h1 {
+    font-size: 14px;
+  }
+
+  .brand-mark {
+    width: 28px;
+    height: 28px;
+    font-size: 15px;
+  }
+
+  .status-pill {
+    font-size: 11px;
+    max-width: 100%;
+    white-space: normal;
+  }
+
+  .mobile-menu-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 11px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  /* Slide-over sidebar drawer on mobile so it never collides with comparison texts */
   .workspace {
-    grid-template-columns: 1fr;
-    grid-template-rows: 220px minmax(0, 1fr);
+    display: block;
+    height: auto;
+    overflow: visible;
   }
+
   .sidebar {
-    border-right: none;
-    border-bottom: 1px solid var(--border-strong);
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: min(86vw, 340px);
+    z-index: 70;
+    border-right: 1px solid var(--border-strong);
+    border-bottom: none;
+    box-shadow: 0 8px 32px rgba(15, 23, 42, 0.28);
+    transform: translateX(-105%);
+    transition: transform 0.2s ease;
+    overflow: hidden;
   }
-  .diff-col-headers {
+
+  .sidebar.mobile-open {
+    transform: translateX(0);
+  }
+
+  .sidebar-mobile-close {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    background: #0f172a;
+    color: #fff;
+    font-weight: 700;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+
+  .sidebar-mobile-close button {
+    border: none;
+    background: rgba(255, 255, 255, 0.16);
+    color: #fff;
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    font-size: 15px;
+    cursor: pointer;
+  }
+
+  .mobile-drawer-backdrop.open {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 65;
+    background: rgba(15, 23, 42, 0.45);
+  }
+
+  .main-pane,
+  .law-overview,
+  .diff-viewer {
+    display: block;
+    height: auto;
+    overflow: visible;
+  }
+
+  .law-overview {
+    padding: 12px 12px 36px;
+  }
+
+  .law-ov-header,
+  .exec-summary-card {
+    padding: 14px 14px;
+  }
+
+  .law-ov-header h2 {
+    font-size: 17px;
+  }
+
+  .law-items-grid {
     grid-template-columns: 1fr;
   }
-  .col-hdr-new {
-    border-right: none;
-    border-bottom: 1px solid var(--border);
+
+  .viewer-header {
+    padding: 12px 12px 10px;
   }
+
+  .viewer-title-block h2 {
+    font-size: 16px;
+  }
+
+  .viewer-controls {
+    width: 100%;
+    gap: 8px;
+  }
+
+  .audit-strip summary,
+  .context-bar {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  /* Hide desktop 2-column sticky header on mobile; show inline labels per stacked block instead */
+  .diff-col-headers {
+    display: none;
+  }
+
+  .diff-rows {
+    padding: 10px 10px 36px;
+  }
+
+  .diff-card-bar {
+    padding: 8px 10px;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
   .diff-row {
     grid-template-columns: 1fr;
   }
+
+  .diff-cell {
+    padding: 10px 12px;
+    font-size: 13.5px;
+  }
+
   .diff-cell-left {
     border-right: none;
-    border-bottom: 1px dashed var(--border);
+    border-bottom: 1px dashed var(--border-strong);
   }
+
+  .diff-row > .diff-cell-left::before {
+    content: "NOVO BESEDILO (PREDLOG)";
+    display: block;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--new-text);
+    background: #f0fdf4;
+    border-bottom: 1px solid #dcfce7;
+    padding: 4px 10px;
+    margin: -10px -12px 8px -12px;
+  }
+
+  .diff-row > .diff-cell-right::before {
+    content: "VELJAVNO BESEDILO (OBSTOJEČI ZAKON)";
+    display: block;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--old-text);
+    background: #fef2f2;
+    border-bottom: 1px solid #fee2e2;
+    padding: 4px 10px;
+    margin: -10px -12px 8px -12px;
+  }
+
+  /* For table wrappers that don't have .diff-cell padding */
+  .diff-row > .diff-cell-left:not(.diff-cell)::before {
+    margin: 0;
+  }
+  .diff-row > .diff-cell-right:not(.diff-cell)::before {
+    margin: 0;
+  }
+
+  /* For empty placeholder cells, keep label aligned cleanly at top */
+  .diff-cell.cell-empty {
+    display: block;
+    text-align: center;
+    min-height: 0;
+  }
+
+  .law-group-sub {
+    max-width: 195px;
+  }
+
+  
 }
 
   </style>
@@ -1576,14 +1794,21 @@ mark.diff-del {
           <p class="subtitle">Primerjava zakonskih sprememb (Legal Text Diff) · Izvršni povzetki po zakonih</p>
         </div>
       </div>
+      <button class="mobile-menu-btn" id="btn-mobile-menu" type="button">☰ Zakoni in členi</button>
     </div>
     <div class="topbar-right">
       <span class="status-pill ok" id="demo-pill">Statični predogled</span>
     </div>
   </header>
 
+  <div class="mobile-drawer-backdrop" id="mobile-drawer-backdrop"></div>
+
   <main class="workspace" id="view-diff">
     <aside class="sidebar">
+      <div class="sidebar-mobile-close">
+        <span>Zakoni in spremenjeni členi</span>
+        <button id="btn-mobile-close" type="button" aria-label="Zapri meni">✕</button>
+      </div>
       <div class="sidebar-top">
         <div class="doc-meta-box" id="diff-doc-meta"></div>
         <input
@@ -2015,10 +2240,26 @@ function renderExecutiveSummaryCard(lawAbbrev) {
   $("lo-summary-disclaimer").textContent = summary.disclaimer || "";
 }
 
+function closeMobileDrawer() {
+  const sb = document.querySelector("#view-diff .sidebar");
+  const bd = $("mobile-drawer-backdrop");
+  if (sb) sb.classList.remove("mobile-open");
+  if (bd) bd.classList.remove("open");
+}
+
+function toggleMobileDrawer() {
+  const sb = document.querySelector("#view-diff .sidebar");
+  const bd = $("mobile-drawer-backdrop");
+  if (!sb || !bd) return;
+  const open = sb.classList.toggle("mobile-open");
+  bd.classList.toggle("open", open);
+}
+
 function selectLawOverview(lawAbbrev) {
   const group = findGroupByAbbrev(lawAbbrev);
   if (!group) return;
 
+  closeMobileDrawer();
   appState.selectedLawAbbrev = lawAbbrev;
   appState.selectedItemId = null;
   updateSidebarActiveHighlights();
@@ -2026,6 +2267,7 @@ function selectLawOverview(lawAbbrev) {
   $("diff-viewer").classList.add("hidden");
   $("law-overview").classList.remove("hidden");
   $("law-overview").scrollTop = 0;
+  window.scrollTo({ top: 0 });
 
   $("lo-title").textContent = group.law_abbrev;
   $("lo-subtitle").textContent = group.law_title || "";
@@ -2141,6 +2383,7 @@ function selectDiffItem(itemId) {
   const item = findItemById(itemId);
   if (!item) return;
 
+  closeMobileDrawer();
   appState.selectedItemId = itemId;
   appState.selectedLawAbbrev =
     item.operation === "DEROGATION" ? "ZAČASNI ODSTOPI" : item.target_law_abbrev || null;
@@ -2212,6 +2455,7 @@ function selectDiffItem(itemId) {
   appState.collapsedRows.clear();
   renderDiffRows(item);
   $("diff-viewer").scrollTop = 0;
+  window.scrollTo({ top: 0 });
 }
 
 function renderDiffRows(item) {
@@ -2474,6 +2718,9 @@ function stepSelection(delta) {
   $("btn-back-to-law").addEventListener("click", () => {
     if (appState.selectedLawAbbrev) selectLawOverview(appState.selectedLawAbbrev);
   });
+  $("btn-mobile-menu").addEventListener("click", toggleMobileDrawer);
+  $("btn-mobile-close").addEventListener("click", closeMobileDrawer);
+  $("mobile-drawer-backdrop").addEventListener("click", closeMobileDrawer);
 
   window.addEventListener("keydown", (e) => {
     const tag = (e.target && e.target.tagName) || "";
